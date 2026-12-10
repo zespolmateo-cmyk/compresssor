@@ -5,11 +5,11 @@ project(MateoStereoMasteringCompressor VERSION 1.0.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Static MSVC runtime: the plug-in does not need the Visual C++ redistributable
+# Static MSVC runtime: plugin does not require Visual C++ Redistributable
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-# JUCE: use a local copy if JUCE_SOURCE_DIR is given, otherwise download it
-set(JUCE_SOURCE_DIR "" CACHE PATH "Optional path to a local JUCE checkout")
+# JUCE: use local copy if JUCE_SOURCE_DIR is set, otherwise fetch it
+set(JUCE_SOURCE_DIR "" CACHE PATH "Optional path to local JUCE checkout")
 if(JUCE_SOURCE_DIR)
     add_subdirectory(${JUCE_SOURCE_DIR} JUCE)
 else()
@@ -38,14 +38,14 @@ juce_add_plugin(MateoStereoMasteringCompressor
 
 juce_add_binary_data(MateoAssets
     SOURCES
-        Resources/Fonts/Michroma-Regular.ttf
-        Resources/Fonts/SairaSemiCondensed-SemiBold.ttf)
+        Michroma-Regular.ttf
+        SairaSemiCondensed-SemiBold.ttf)
 
 target_sources(MateoStereoMasteringCompressor PRIVATE
-    Source/PluginProcessor.cpp
-    Source/PluginEditor.cpp)
+    PluginProcessor.cpp
+    PluginEditor.cpp)
 
-target_include_directories(MateoStereoMasteringCompressor PRIVATE Source)
+target_include_directories(MateoStereoMasteringCompressor PRIVATE .)
 
 target_compile_definitions(MateoStereoMasteringCompressor PUBLIC
     JUCE_WEB_BROWSER=0
