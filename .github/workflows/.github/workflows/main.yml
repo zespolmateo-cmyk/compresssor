@@ -1,0 +1,66 @@
+name: Build Mateo Stereo Compressor
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+
+      - name: Sprawdź CMakeLists
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "CMakeLists.txt")) {
+            Write-Error "Brakuje pliku CMakeLists.txt w głównym katalogu repozytorium."
+            exit 1
+          }
+
+      - name: Konfiguruj projekt Windows x64
+        shell: pwsh
+        run: |
+          cmake -B build -S . -G "Visual Studio 17 2022" -A x64
+
+      - name: Kompiluj wtyczkę
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel
+
+      - name: Znajdź plik VST3
+        shell: pwsh
+        run: |
+          $plugin = Get-ChildItem -Path build -Recurse -Filter "*.vst3" |
+            Select-Object -First 1
+
+          if ($null -eq $plugin) {
+            Write-Error "Nie znaleziono pliku VST3."
+            exit 1
+          }
+
+          Write-Host "Znaleziono plugin:"
+          Write-Host $plugin.FullName
+
+      - name: Przygotuj plik do pobrania
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifact
+
+          $plugin = Get-ChildItem -Path build -Recurse -Filter "*.vst3" |
+            Select-Object -First 1
+
+          Copy-Item `
+            -Path $plugin.FullName `
+            -Destination artifact `
+            -Recurse
+
+      - name: Udostępnij wtyczkę
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mateo-Stereo-Compressor-Windows-x64
+          path: artifact
