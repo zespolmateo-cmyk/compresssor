@@ -1,7 +1,7 @@
 #pragma once
 
 #include "PluginProcessor.h"
-#include "GUI/Widgets.h"
+#include "Widgets.h"
 
 //==============================================================================
 // The whole faceplate, laid out at a fixed base size and scaled by the editor.
